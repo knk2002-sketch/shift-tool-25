@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌸 保育シフト管理システム</title>
+<style>
+  :root {
+    --bg: #F8F7F4; --bg2: #FFFFFF; --bg3: #F1EFE8;
+    --border: rgba(0,0,0,0.1); --border2: rgba(0,0,0,0.18);
+    --text: #1A1A18; --text2: #5C5C58; --text3: #9C9A92;
+    --accent: #5B6AF3; --accent-light: #EEF0FE;
+    --danger: #E24B4A; --danger-light: #FEE2E2;
+    --success: #1D9E75; --success-light: #D1FAE5;
+    --warn: #BA7517; --warn-light: #FEF3C7;
+    --info: #185FA5; --info-light: #DBEAFE;
+    --radius: 8px; --radius-lg: 12px;
+    --shadow: 0 1px 4px rgba(0,0,0,0.07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#1A1A18;--bg2:#242422;--bg3:#2C2C2A;
+      --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.18);
+      --text:#E8E6DE;--text2:#A8A69E;--text3:#6C6A62;
+      --accent-light:#2A2D5A;--danger-light:#3A1515;
+      --success-light:#0A2A1E;--warn-light:#2A1F05;--info-light:#0A1E35;
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Kaku Gothic ProN','Yu Gothic',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;}
+  .app{display:flex;height:100vh;overflow:hidden;}
+  .sidebar{width:210px;min-width:210px;background:var(--bg2);border-right:0.5px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;}
+  .sidebar-logo{padding:18px 16px 14px;border-bottom:0.5px solid var(--border);}
+  .sidebar-logo h1{font-size:14px;font-weight:600;}
+  .sidebar-logo p{font-size:11px;color:var(--text3);margin-top:2px;}
+  .nav-section{padding:6px 0;border-bottom:0.5px solid var(--border);}
+  .nav-label{font-size:10px;font-weight:600;color:var(--text3);padding:8px 16px 4px;text-transform:uppercase;letter-spacing:.06em;}
+  .nav-item{display:flex;align-items:center;gap:9px;padding:9px 16px;font-size:13px;cursor:pointer;color:var(--text2);border-left:2px solid transparent;transition:all .12s;user-select:none;}
+  .nav-item:hover{background:var(--bg3);color:var(--text);}
+  .nav-item.active{background:var(--accent-light);color:var(--accent);border-left-color:var(--accent);font-weight:600;}
+  .nav-icon{font-size:15px;width:20px;text-align:center;}
+  .main{flex:1;overflow-y:auto;background:var(--bg);}
+  .page{display:none;padding:28px;max-width:1200px;}
+  .page.active{display:block;}
+  .page-header{margin-bottom:22px;}
+  .page-header h2{font-size:20px;font-weight:600;}
+  .page-header p{font-size:13px;color:var(--text2);margin-top:4px;}
+  .card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:18px;margin-bottom:16px;box-shadow:var(--shadow);}
+  .card-title{font-size:13px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;color:var(--text);}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;font-size:13px;border:0.5px solid var(--border2);border-radius:var(--radius);background:var(--bg2);color:var(--text);cursor:pointer;transition:all .12s;font-family:inherit;white-space:nowrap;}
+  .btn:hover{background:var(--bg3);}
+  .btn-primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .btn-primary:hover{background:#4a58e0;border-color:#4a58e0;}
+  .btn-sm{padding:4px 11px;font-size:12px;}
+  .btn-danger{background:var(--danger-light);color:var(--danger);border-color:rgba(226,75,74,.3);}
+  input[type=text],input[type=time],input[type=date],input[type=number],select,textarea{
+    padding:7px 10px;border:0.5px solid var(--border2);border-radius:var(--radius);
+    font-size:13px;background:var(--bg2);color:var(--text);font-family:inherit;width:100%;transition:border-color .12s;}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(91,106,243,.12);}
+  .form-group{display:flex;flex-direction:column;gap:4px;}
+  .form-label{font-size:12px;color:var(--text2);font-weight:500;}
+  .form-row{display:grid;gap:10px;margin-bottom:12px;}
+  .grid-2{grid-template-columns:1fr 1fr;}
+  .grid-3{grid-template-columns:1fr 1fr 1fr;}
+  .table-wrap{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{font-weight:600;text-align:left;padding:9px 11px;border-bottom:0.5px solid var(--border2);color:var(--text2);font-size:11px;white-space:nowrap;background:var(--bg3);}
+  td{padding:8px 11px;border-bottom:0.5px solid var(--border);vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:var(--bg3);}
+  td input,td select{border-radius:5px;padding:4px 7px;font-size:12px;}
+  .badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:4px;font-size:11px;font-weight:600;white-space:nowrap;}
+  .badge-0{background:#FEE2E2;color:#991B1B;}
+  .badge-1{background:#DBEAFE;color:#1E40AF;}
+  .badge-2{background:#D1FAE5;color:#065F46;}
+  .badge-full{background:#EDE9FE;color:#5B21B6;}
+  .badge-part{background:#FEF3C7;color:#92400E;}
+  .tabs{display:flex;border-bottom:0.5px solid var(--border);margin-bottom:16px;}
+  .tab{padding:9px 18px;font-size:13px;cursor:pointer;border-bottom:2px solid transparent;color:var(--text2);margin-bottom:-.5px;transition:all .12s;user-select:none;}
+  .tab:hover{color:var(--text);}
+  .tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600;}
+  .sc{display:inline-flex;align-items:center;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;white-space:nowrap;}
+  .sc-hayaban{background:#DBEAFE;color:#1E40AF;}
+  .sc-nakaban{background:#D1FAE5;color:#065F46;}
+  .sc-ossoban{background:#FEF3C7;color:#92400E;}
+  .sc-fixed{background:#EDE9FE;color:#5B21B6;border:1px solid #c4b5fd;}
+  .sc-off{background:#F3F4F6;color:#9CA3AF;}
+  .sc-part{background:#FEF9C3;color:#713F12;}
+  .alert{padding:11px 15px;border-radius:var(--radius);font-size:13px;margin-bottom:14px;line-height:1.6;}
+  .alert-warn{background:var(--warn-light);color:var(--warn);border:0.5px solid rgba(186,117,23,.3);}
+  .alert-ok{background:var(--success-light);color:var(--success);border:0.5px solid rgba(29,158,117,.3);}
+  .alert-info{background:var(--info-light);color:var(--info);border:0.5px solid rgba(24,95,165,.3);}
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(2px);}
+  .modal{background:var(--bg2);border:0.5px solid var(--border);border-radius:14px;padding:26px;width:500px;max-width:95vw;max-height:88vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.18);}
+  .modal-title{font-size:16px;font-weight:600;margin-bottom:18px;}
+  .modal-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;border-top:0.5px solid var(--border);padding-top:14px;}
+  .summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px;}
+  .summary-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;box-shadow:var(--shadow);}
+  .summary-label{font-size:11px;color:var(--text3);font-weight:500;}
+  .summary-value{font-size:26px;font-weight:700;margin-top:3px;}
+  .summary-value span{font-size:13px;font-weight:400;color:var(--text2);}
+  .tl-wrap{overflow-x:auto;}
+  .tl-row{display:flex;align-items:center;height:28px;border-bottom:0.5px solid var(--border);}
+  .tl-name{width:90px;min-width:90px;font-size:11px;padding:0 8px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .tl-bar-wrap{flex:1;position:relative;height:100%;min-width:600px;}
+  .tl-bar{position:absolute;height:16px;top:6px;border-radius:3px;opacity:.85;}
+  .tl-hour-label{position:absolute;top:2px;font-size:9px;color:var(--text3);transform:translateX(-50%);white-space:nowrap;}
+  .tl-hour-line{position:absolute;top:0;bottom:0;width:0.5px;background:var(--border);}
+  .day-badge{display:inline-block;width:24px;height:24px;border-radius:50%;font-size:11px;font-weight:700;text-align:center;line-height:24px;}
+  .d-mon{background:#EDE9FE;color:#5B21B6;}.d-tue{background:#DBEAFE;color:#1E40AF;}
+  .d-wed{background:#D1FAE5;color:#065F46;}.d-thu{background:#FEF3C7;color:#92400E;}
+  .d-fri{background:#FCE7F3;color:#9D174D;}
+  .storage-status{font-size:11px;color:var(--text3);padding:8px 16px;}
+
+  /* ========== 配布用ガントチャート ========== */
+  .gantt-section{margin-bottom:28px;padding-bottom:24px;border-bottom:1px solid #ddd;}
+  .gantt-section:last-child{border-bottom:none;}
+  .gantt-day-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+  .gantt-day-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:6px;font-size:13px;font-weight:700;}
+  .gantt-day-sub{font-size:11px;color:#666;}
+  .gantt-outer{overflow-x:auto;}
+  .gantt-tbl{border-collapse:collapse;font-size:11px;width:100%;min-width:800px;}
+  .gantt-tbl th{background:#F0EFF8;color:#444;font-weight:600;text-align:center;padding:4px 2px;border:1px solid #ccc;white-space:nowrap;}
+  .gantt-tbl td{border:1px solid #ddd;padding:2px 4px;height:26px;vertical-align:middle;}
+  .g-name{width:88px;min-width:88px;font-weight:600;font-size:11px;background:#F9F9F7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .g-cls{width:38px;text-align:center;background:#F9F9F7;}
+  .g-time{padding:0 !important;position:relative;}
+  .g-bar-full{background:#BFDBFE;border-top:2px solid #3B82F6;border-bottom:2px solid #3B82F6;}
+  .g-bar-part{background:#FEF08A;border-top:2px solid #F59E0B;border-bottom:2px solid #F59E0B;}
+  .g-bar-start{padding:0 4px;font-size:9px;font-weight:700;overflow:hidden;white-space:nowrap;}
+  .g-bar-start-full{color:#1D4ED8;}
+  .g-bar-start-part{color:#78350F;}
+  .g-off{background:#F3F4F6;}
+  .g-hour-th{background:#E8E7F8 !important;color:#4338CA !important;font-weight:700 !important;font-size:10px !important;}
+  .g-half-th{background:#F5F4FC !important;color:#9CA3AF !important;font-size:9px !important;font-weight:400 !important;}
+  .gantt-legend{display:flex;gap:14px;margin-top:8px;font-size:11px;flex-wrap:wrap;align-items:center;}
+  .g-leg-box{width:18px;height:10px;border-radius:2px;display:inline-block;}
+
+  /* 印刷 */
+  @media print {
+    .sidebar,.no-print{display:none !important;}
+    .app{height:auto;overflow:visible;display:block;}
+    .main{overflow:visible;}
+    #page-dashboard,#page-schedule,#page-coverage,#page-children,#page-staff,#page-patterns,#page-print{display:none !important;}
+    #page-gantt{display:block !important;padding:8px !important;}
+    .page-header.no-print{display:none !important;}
+    .gantt-section{page-break-after:always;margin-bottom:0;padding-bottom:0;border-bottom:none;}
+    .gantt-section:last-child{page-break-after:auto;}
+    .gantt-outer{overflow:visible !important;}
+    .gantt-tbl{font-size:9px;min-width:unset;}
+    .gantt-tbl th,.gantt-tbl td{padding:1px 2px;}
+    .card{box-shadow:none;border:none;margin:0;padding:0;}
+    body{background:#fff !important;}
+  }
+  @media (max-width:768px){
+    .sidebar{width:58px;min-width:58px;}
+    .nav-label,.nav-item span:not(.nav-icon),.sidebar-logo p,.sidebar-logo h1{display:none;}
+    .nav-item{justify-content:center;padding:12px;}
+    .summary-grid{grid-template-columns:repeat(2,1fr);}
+    .grid-2,.grid-3{grid-template-columns:1fr;}
+    .page{padding:14px;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sidebar">
+    <div class="sidebar-logo"><h1>🌸 保育シフト</h1><p>管理システム</p></div>
+    <div class="nav-section">
+      <div class="nav-label">メイン</div>
+      <div class="nav-item active" onclick="showPage('dashboard')" id="nav-dashboard"><span class="nav-icon">📊</span><span>ダッシュボード</span></div>
+      <div class="nav-item" onclick="showPage('schedule')" id="nav-schedule"><span class="nav-icon">📅</span><span>シフト作成</span></div>
+      <div class="nav-item" onclick="showPage('coverage')" id="nav-coverage"><span class="nav-icon">✅</span><span>配置確認</span></div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">マスタ設定</div>
+      <div class="nav-item" onclick="showPage('children')" id="nav-children"><span class="nav-icon">👶</span><span>園児管理</span></div>
+      <div class="nav-item" onclick="showPage('staff')" id="nav-staff"><span class="nav-icon">👩</span><span>職員管理</span></div>
+      <div class="nav-item" onclick="showPage('patterns')" id="nav-patterns"><span class="nav-icon">⏰</span><span>シフトパターン</span></div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">出力</div>
+      <div class="nav-item" onclick="showPage('print')" id="nav-print"><span class="nav-icon">📋</span><span>シフト表出力</span></div>
+      <div class="nav-item" onclick="showPage('gantt')" id="nav-gantt"><span class="nav-icon">🗓️</span><span>配布用シフト表</span></div>
+    </div>
+    <div class="nav-section" style="margin-top:auto">
+      <div class="nav-label">データ</div>
+      <div class="nav-item" onclick="exportData()"><span class="nav-icon">💾</span><span>エクスポート</span></div>
+      <div class="nav-item" onclick="document.getElementById('import-file').click()"><span class="nav-icon">📂</span><span>インポート</span></div>
+      <div class="nav-item" onclick="resetStorage()" style="color:#E24B4A"><span class="nav-icon">🔄</span><span>データリセット</span></div>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(this)">
+    </div>
+    <div class="storage-status" id="storage-status"></div>
+  </div>
+
+  <div class="main">
+    <!-- ダッシュボード -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header"><h2>ダッシュボード</h2><p>保育士配置の現況と園児人数サマリ</p></div>
+      <div class="summary-grid" id="dashboard-summary"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+        <div class="card"><div class="card-title">クラス別 配置状況</div><div id="class-status"></div></div>
+        <div class="card"><div class="card-title">保育士比率ルール</div>
+          <div style="font-size:13px;line-height:2.2">
+            <div><span class="badge badge-0">0歳児</span> 保育士1人につき <strong>3人</strong>まで</div>
+            <div><span class="badge badge-1">1歳児</span> 保育士1人につき <strong>5人</strong>まで</div>
+            <div><span class="badge badge-2">2歳児</span> 保育士1人につき <strong>6人</strong>まで</div>
+          </div>
+          <div style="margin-top:12px;font-size:12px;color:var(--text2);background:var(--bg3);padding:8px 10px;border-radius:6px">💡 担当クラスの正社員が1名以上いれば、他クラスの職員もヘルプで入れます</div>
+        </div>
+      </div>
+      <div class="card"><div class="card-title">園児 在園タイムライン（7:00〜19:30）</div><div id="children-timeline"></div></div>
+    </div>
+
+    <!-- シフト作成 -->
+    <div class="page" id="page-schedule">
+      <div class="page-header"><h2>シフト作成</h2><p>2週間分のシフトを作成・編集します</p></div>
+      <div style="display:flex;align-items:flex-end;gap:10px;margin-bottom:16px;flex-wrap:wrap" class="no-print">
+        <div class="form-group"><div class="form-label">開始日（月曜日）</div><input type="date" id="schedule-start" style="width:160px"></div>
+        <button class="btn btn-primary" onclick="generateSchedule()">🪄 自動生成</button>
+        <button class="btn" onclick="clearSchedule()">🗑 クリア</button>
+        <button class="btn" onclick="autoAssignParts()">🔄 アルバイト再反映</button>
+      </div>
+      <div id="schedule-alert"></div>
+      <div class="tabs no-print">
+        <div class="tab active" onclick="switchWeek(1)" id="week1-tab">第1週</div>
+        <div class="tab" onclick="switchWeek(2)" id="week2-tab">第2週</div>
+      </div>
+      <div id="schedule-table-wrap" class="table-wrap"></div>
+    </div>
+
+    <!-- 配置確認 -->
+    <div class="page" id="page-coverage">
+      <div class="page-header"><h2>配置確認</h2><p>時間帯ごとの保育士配置数を確認します（15分単位）</p></div>
+      <div style="display:flex;align-items:flex-end;gap:10px;margin-bottom:16px;flex-wrap:wrap" class="no-print">
+        <div class="form-group"><div class="form-label">確認する日</div><input type="date" id="coverage-date" style="width:160px"></div>
+        <button class="btn btn-primary" onclick="renderCoverage()">確認する</button>
+      </div>
+      <div id="coverage-result"></div>
+    </div>
+
+    <!-- 園児管理 -->
+    <div class="page" id="page-children">
+      <div class="page-header"><h2>園児管理</h2><p>園児のID・名前・保育時間を編集します</p></div>
+      <div class="tabs">
+        <div class="tab active" onclick="switchChildTab(0)" id="ctab-0">🔴 0歳児（<span id="ctab-0-count"></span>名）</div>
+        <div class="tab" onclick="switchChildTab(1)" id="ctab-1">🔵 1歳児（<span id="ctab-1-count"></span>名）</div>
+        <div class="tab" onclick="switchChildTab(2)" id="ctab-2">🟢 2歳児（<span id="ctab-2-count"></span>名）</div>
+      </div>
+      <div id="children-content"></div>
+    </div>
+
+    <!-- 職員管理 -->
+    <div class="page" id="page-staff">
+      <div class="page-header"><h2>職員管理</h2><p>正社員・アルバイトの情報を管理します</p></div>
+      <div class="tabs">
+        <div class="tab active" onclick="switchStaffTab('full')" id="stab-full">正社員（<span id="stab-full-count"></span>名）</div>
+        <div class="tab" onclick="switchStaffTab('part')" id="stab-part">アルバイト（<span id="stab-part-count"></span>名）</div>
+      </div>
+      <div id="staff-content"></div>
+    </div>
+
+    <!-- シフトパターン -->
+    <div class="page" id="page-patterns">
+      <div class="page-header"><h2>シフトパターン管理</h2><p>正社員のシフトパターンを編集・追加します</p></div>
+      <div class="card"><div class="card-title">シフトパターン一覧 <button class="btn btn-sm btn-primary" onclick="openAddPattern()">＋ 追加</button></div><div id="patterns-table"></div></div>
+    </div>
+
+    <!-- シフト表出力（管理用） -->
+    <div class="page" id="page-print">
+      <div class="page-header"><h2>シフト表出力（管理用）</h2><p>管理者向けのシフト詳細表を生成します</p></div>
+      <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap" class="no-print">
+        <button class="btn btn-primary" onclick="renderPrintTable()">📋 プレビュー生成</button>
+        <button class="btn" onclick="showPage('gantt')">🗓️ 配布用シフト表へ</button>
+      </div>
+      <div id="print-preview"></div>
+    </div>
+
+    <!-- 配布用シフト表（ガントチャート） -->
+    <div class="page" id="page-gantt">
+      <div class="page-header no-print">
+        <h2>配布用シフト表</h2>
+        <p>現場配布向けガントチャート形式。A4横で印刷してそのまま配布できます。</p>
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:flex-end" class="no-print">
+        <div class="form-group">
+          <div class="form-label">表示する週</div>
+          <select id="gantt-week-sel" style="width:130px" onchange="renderGanttChart()">
+            <option value="1">第1週</option>
+            <option value="2">第2週</option>
+            <option value="both">両週まとめて</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="renderGanttChart()">📊 生成・更新</button>
+        <button class="btn" onclick="doPrintGantt()">🖨️ 印刷（A4横）</button>
+      </div>
+      <div id="gantt-content"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-bg" style="display:none" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal-body"></div>
+</div>
+
+<script>
+// ===================== 定数 =====================
+const DAYS=['月','火','水','木','金'];
+const DAY_CLASSES=['d-mon','d-tue','d-wed','d-thu','d-fri'];
+const CLASS_NAMES=['0歳児','1歳児','2歳児'];
+const RATIOS=[3,5,6];
+// ★ FIX: 木曜インデックス = 3（月=0起算）
+const THU=3;
+
+const DEFAULT_STATE={
+  children:{
+    0:[
+      {id:'0_01',name:'0_01',start:'07:30',end:'17:30'},
+      {id:'0_02',name:'0_02',start:'07:30',end:'18:30'},
+      {id:'0_03',name:'0_03',start:'09:00',end:'16:00'},
+      {id:'0_04',name:'0_04',start:'07:30',end:'18:30'},
+      {id:'0_05',name:'0_05',start:'07:30',end:'18:30'},
+    ],
+    1:[
+      {id:'1_01',name:'1_01',start:'07:50',end:'17:30'},
+      {id:'1_02',name:'1_02',start:'08:30',end:'18:30'},
+      {id:'1_03',name:'1_03',start:'08:20',end:'17:40'},
+      {id:'1_04',name:'1_04',start:'08:00',end:'17:45'},
+      {id:'1_05',name:'1_05',start:'08:20',end:'19:00'},
+      {id:'1_06',name:'1_06',start:'08:30',end:'17:00'},
+      {id:'1_07',name:'1_07',start:'07:30',end:'18:00'},
+      {id:'1_08',name:'1_08',start:'08:00',end:'18:00'},
+      {id:'1_09',name:'1_09',start:'07:30',end:'18:30'},
+      {id:'1_10',name:'1_10',start:'07:30',end:'18:00'},
+      {id:'1_11',name:'1_11',start:'07:30',end:'17:30'},
+    ],
+    2:[
+      {id:'2_01',name:'2_01',start:'08:00',end:'18:00'},
+      {id:'2_02',name:'2_02',start:'07:30',end:'18:30'},
+      {id:'2_03',name:'2_03',start:'08:40',end:'16:15'},
+      {id:'2_04',name:'2_04',start:'08:30',end:'17:30'},
+      {id:'2_05',name:'2_05',start:'09:00',end:'17:00'},
+      {id:'2_06',name:'2_06',start:'07:30',end:'18:30'},
+      {id:'2_07',name:'2_07',start:'07:30',end:'17:00'},
+    ]
+  },
+  staff:[
+    // ★ FIX: fixedDayOverrides のキーを THU=3 に統一
+    {id:'a',name:'A先生',type:'full',roomClass:0,fixedShift:null,fixedDayOverrides:{3:'12:30-18:30'},offDays:[]},
+    {id:'b',name:'B先生',type:'full',roomClass:0,fixedShift:null,fixedDayOverrides:{},offDays:[]},
+    {id:'c',name:'C先生',type:'full',roomClass:1,fixedShift:null,fixedDayOverrides:{},offDays:[]},
+    {id:'d',name:'D先生',type:'full',roomClass:1,fixedShift:null,fixedDayOverrides:{},offDays:[]},
+    {id:'e',name:'E先生',type:'full',roomClass:1,fixedShift:null,fixedDayOverrides:{},offDays:[]},
+    {id:'f',name:'F先生',type:'full',roomClass:2,fixedShift:null,fixedDayOverrides:{},offDays:[]},
+    {id:'g',name:'G先生',type:'full',roomClass:2,fixedShift:null,fixedDayOverrides:{},offDays:[]},
+    {id:'h',name:'H先生',type:'full',roomClass:2,fixedShift:null,fixedDayOverrides:{},offDays:[]},
+    {id:'i',name:'I先生',type:'full',roomClass:'free',fixedShift:null,fixedDayOverrides:{},offDays:[]},
+    {id:'j',name:'J先生',type:'full',roomClass:'free',fixedShift:null,fixedDayOverrides:{},offDays:[]},
+    {id:'p01',name:'アルバイト01',type:'part',roomClass:0,fixedShift:null,weeklySchedule:{0:'08:00-16:00',1:'08:00-16:00',2:'08:00-16:00',3:'08:00-16:00',4:'08:00-16:00'},offDays:[]},
+    {id:'p02',name:'アルバイト02',type:'part',roomClass:1,fixedShift:null,weeklySchedule:{0:'09:00-17:00',1:'09:00-17:00',2:'09:00-17:00',3:'09:00-17:00',4:'09:00-17:00'},offDays:[]},
+    {id:'p03',name:'アルバイト03',type:'part',roomClass:2,fixedShift:null,weeklySchedule:{0:'08:00-16:30',1:'08:00-16:30',2:'08:00-16:30',3:'08:00-16:30',4:'08:00-16:30'},offDays:[]},
+    {id:'p04',name:'アルバイト04',type:'part',roomClass:2,fixedShift:null,weeklySchedule:{0:'09:30-18:00',1:'09:30-18:00',2:'09:30-18:00',3:'09:30-18:00',4:'09:30-18:00'},offDays:[]},
+    {id:'p05',name:'アルバイト05',type:'part',roomClass:'free',fixedShift:null,weeklySchedule:{0:'08:00-16:00',1:'08:00-16:00',2:'休み',3:'08:00-16:00',4:'08:00-16:00'},offDays:[]},
+    {id:'p06',name:'アルバイト06',type:'part',roomClass:'free',fixedShift:null,weeklySchedule:{0:'09:00-17:00',1:'休み',2:'09:00-17:00',3:'09:00-17:00',4:'09:00-17:00'},offDays:[]},
+    {id:'p07',name:'アルバイト07',type:'part',roomClass:'free',fixedShift:null,weeklySchedule:{0:'10:00-18:30',1:'10:00-18:30',2:'10:00-18:30',3:'休み',4:'10:00-18:30'},offDays:[]},
+  ],
+  patterns:[
+    {id:'H1',name:'早番①',start:'07:15',end:'15:45',type:'hayaban'},
+    {id:'H2',name:'早番②',start:'07:30',end:'16:00',type:'hayaban'},
+    {id:'H3',name:'早番③',start:'08:00',end:'16:30',type:'hayaban'},
+    {id:'N1',name:'中番①',start:'08:30',end:'17:00',type:'nakaban'},
+    {id:'N2',name:'中番②',start:'09:00',end:'17:30',type:'nakaban'},
+    {id:'L3',name:'遅番③',start:'09:30',end:'18:00',type:'ossoban'},
+    {id:'L2',name:'遅番②',start:'09:45',end:'18:15',type:'ossoban'},
+    {id:'L1',name:'遅番①',start:'10:00',end:'19:00',type:'ossoban'},
+  ],
+  schedule:{},
+  scheduleStartDate:null,
+  currentWeek:1,
+  currentChildTab:0,
+  currentStaffTab:'full',
+};
+
+let state=JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+// ===================== ストレージ =====================
+function saveToStorage(){
+  try{
+    // ★ FIX: scheduleStartDateはローカル日付文字列として保存（Dateオブジェクトのまま保存するとJSON化でUTC文字列になりずれる）
+    const sd=state.scheduleStartDate?dateKey(state.scheduleStartDate):null;
+    const d={children:state.children,staff:state.staff,patterns:state.patterns,schedule:state.schedule,scheduleStartDate:sd};
+    localStorage.setItem('hoikushi_v3',JSON.stringify(d));
+    document.getElementById('storage-status').textContent='💾 保存済み '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
+  }catch(e){}
+}
+function loadFromStorage(){
+  try{
+    let raw=localStorage.getItem('hoikushi_v3');
+    // 旧v2が残っていてv3がない場合のみv2を読む（v2は scheduleStartDate がUTC文字列の可能性あり）
+    if(!raw){
+      raw=localStorage.getItem('hoikushi_shift_v2');
+      if(raw){
+        // v2を読んだらv2は削除してv3として保存し直す（次回からv3を使う）
+        // ※ schedule のキーが前日ずれしている可能性があるためscheduleは捨てる
+        try{
+          const old=JSON.parse(raw);
+          const migrated={children:old.children,staff:old.staff,patterns:old.patterns,schedule:{},scheduleStartDate:null};
+          // staffのキーマイグレーション
+          if(migrated.staff)migrated.staff.forEach(s=>{
+            if(s.fixedDayOverrides&&s.fixedDayOverrides[4]!==undefined&&s.fixedDayOverrides[3]===undefined){
+              s.fixedDayOverrides[3]=s.fixedDayOverrides[4];delete s.fixedDayOverrides[4];
+            }
+            if(s.roomClass!=='free') s.roomClass=Number(s.roomClass);
+          });
+          localStorage.setItem('hoikushi_v3',JSON.stringify(migrated));
+          localStorage.removeItem('hoikushi_shift_v2');
+          raw=JSON.stringify(migrated);
+        }catch(e2){}
+      }
+    }
+    if(!raw)return;
+    const d=JSON.parse(raw);
+    if(d.children)state.children=d.children;
+    if(d.staff){
+      d.staff.forEach(s=>{
+        // 旧キー4→3 マイグレーション
+        if(s.fixedDayOverrides&&s.fixedDayOverrides[4]!==undefined&&s.fixedDayOverrides[3]===undefined){
+          s.fixedDayOverrides[3]=s.fixedDayOverrides[4];delete s.fixedDayOverrides[4];
+        }
+        // fixedDayOverridesがなければ初期化
+        if(!s.fixedDayOverrides)s.fixedDayOverrides={};
+        // 旧fixedShift（全曜日固定）→全曜日のfixedDayOverridesに移行
+        if(s.fixedShift){
+          [0,1,2,3,4].forEach(d2=>{if(!s.fixedDayOverrides[d2])s.fixedDayOverrides[d2]=s.fixedShift;});
+          delete s.fixedShift;
+        }
+        // roomClassの型正規化
+        if(s.roomClass!=='free') s.roomClass=Number(s.roomClass);
+      });
+      state.staff=d.staff;
+    }
+    if(d.patterns)state.patterns=d.patterns;
+    if(d.schedule)state.schedule=d.schedule;
+    if(d.scheduleStartDate){
+      // ★ FIX: 'YYYY-MM-DD' 文字列をローカルDateとして復元
+      const p=String(d.scheduleStartDate).split('-').map(Number);
+      if(p.length===3&&!isNaN(p[0]))state.scheduleStartDate=new Date(p[0],p[1]-1,p[2]);
+    }
+  }catch(e){}
+}
+function exportData(){
+  const sd=state.scheduleStartDate?dateKey(state.scheduleStartDate):null;
+  const d={children:state.children,staff:state.staff,patterns:state.patterns,schedule:state.schedule,scheduleStartDate:sd};
+  const b=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);
+  a.download='hoikushi_shift_'+dateKey(new Date())+'.json';a.click();
+}
+function importData(input){
+  const file=input.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const d=JSON.parse(e.target.result);
+      if(d.children)state.children=d.children;
+      if(d.staff){
+        d.staff.forEach(s=>{
+          if(s.fixedDayOverrides&&s.fixedDayOverrides[4]!==undefined&&s.fixedDayOverrides[3]===undefined){
+            s.fixedDayOverrides[3]=s.fixedDayOverrides[4];delete s.fixedDayOverrides[4];
+          }
+          if(s.roomClass!=='free') s.roomClass=Number(s.roomClass);
+        });
+        state.staff=d.staff;
+      }
+      if(d.patterns)state.patterns=d.patterns;
+      if(d.schedule)state.schedule=d.schedule;
+      if(d.scheduleStartDate){
+        const p=String(d.scheduleStartDate).split('-').map(Number);
+        if(p.length===3&&!isNaN(p[0]))state.scheduleStartDate=new Date(p[0],p[1]-1,p[2]);
+      }
+      saveToStorage();alert('✅ インポートしました');showPage('dashboard');
+    }catch(e2){alert('❌ 失敗: '+e2.message);}
+  };
+  r.readAsText(file);input.value='';
+}
+
+// ===================== ユーティリティ =====================
+function timeToMin(t){if(!t||!t.includes(':'))return 0;const[h,m]=t.split(':').map(Number);return h*60+m;}
+function minToTime(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
+
+// ★ 重要: タイムゾーンズレを避けるため、ローカル日付文字列を使う
+function dateKey(d){
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+function getWeekDates(start,week){
+  // startはすでにT00:00:00ローカルで作られているため、setDateで操作する
+  const base=new Date(start.getFullYear(),start.getMonth(),start.getDate()+(week-1)*7);
+  const arr=[];
+  for(let i=0;i<5;i++){
+    arr.push(new Date(base.getFullYear(),base.getMonth(),base.getDate()+i));
+  }
+  return arr;
+}
+function formatDate(d){return`${d.getMonth()+1}/${d.getDate()}`;}
+
+// 月=0, 火=1, 水=2, 木=3, 金=4
+// ★ getDay(): 日=0,月=1,火=2,水=3,木=4,金=5,土=6 → -1して月=0起算
+function getDow(d){return d.getDay()-1;}
+
+// シフト値→{start,end}(分)
+function getShiftRange(val){
+  if(!val||val==='休み')return null;
+  const pat=state.patterns.find(p=>p.id===val);
+  if(pat)return{start:timeToMin(pat.start),end:timeToMin(pat.end)};
+  if(val.includes('-')){const[a,b]=val.split('-');if(a&&b)return{start:timeToMin(a.trim()),end:timeToMin(b.trim())};}
+  return null;
+}
+function resetStorage(){
+  if(!confirm('保存されたデータをすべてリセットしますか？\n（園児・職員・シフトパターンもデフォルトに戻ります）'))return;
+  localStorage.removeItem('hoikushi_v3');
+  localStorage.removeItem('hoikushi_shift_v2');
+  // stateをデフォルトに戻す
+  state=JSON.parse(JSON.stringify(DEFAULT_STATE));
+  // roomClassを正規化
+  state.staff.forEach(s=>{if(s.roomClass!=='free')s.roomClass=Number(s.roomClass);});
+  saveToStorage();
+  alert('✅ リセットしました。ページを再読み込みします。');
+  location.reload();
+}
+function autoSave(){saveToStorage();}
+
+// ===================== ページ切り替え =====================
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  const nav=document.getElementById('nav-'+name);if(nav)nav.classList.add('active');
+  ({dashboard:renderDashboard,children:renderChildrenPage,staff:renderStaffPage,
+    patterns:renderPatternsPage,schedule:renderSchedulePage,
+    print:()=>{document.getElementById('print-preview').innerHTML='<div style="color:var(--text2);font-size:13px">「プレビュー生成」をクリックしてください</div>';},
+    gantt:renderGanttChart,
+    coverage:()=>{}})[name]?.();
+}
+
+// ===================== ダッシュボード =====================
+function renderDashboard(){
+  const tot=state.children[0].length+state.children[1].length+state.children[2].length;
+  const fs=state.staff.filter(s=>s.type==='full').length;
+  const ps=state.staff.filter(s=>s.type==='part').length;
+  document.getElementById('dashboard-summary').innerHTML=`
+    <div class="summary-card"><div class="summary-label">園児総数</div><div class="summary-value">${tot}<span> 名</span></div></div>
+    <div class="summary-card"><div class="summary-label">正社員</div><div class="summary-value">${fs}<span> 名</span></div></div>
+    <div class="summary-card"><div class="summary-label">アルバイト</div><div class="summary-value">${ps}<span> 名</span></div></div>
+    <div class="summary-card"><div class="summary-label">シフトパターン</div><div class="summary-value">${state.patterns.length}<span> 種</span></div></div>`;
+  document.getElementById('class-status').innerHTML=[0,1,2].map(age=>{
+    const n=state.children[age].length,needed=Math.ceil(n/RATIOS[age]);
+    const av=state.staff.filter(s=>Number(s.roomClass)===age).length+state.staff.filter(s=>s.roomClass==='free').length;
+    const ok=av>=needed;
+    return`<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:0.5px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:8px"><span class="badge badge-${age}">${CLASS_NAMES[age]}</span><span style="font-size:13px">${n}名</span></div>
+      <div style="font-size:12px;color:var(--text2)">最低${needed}名必要</div>
+      <span class="badge" style="${ok?'background:var(--success-light);color:var(--success)':'background:var(--danger-light);color:var(--danger)'}">${ok?'✓ 充足':'✗ 不足'}（${av}名在籍）</span>
+    </div>`;
+  }).join('');
+  renderTimeline();
+}
+function renderTimeline(){
+  const S=420,E=1170,R=E-S,cols=['#FCA5A5','#93C5FD','#6EE7B7'];
+  let h='<div class="tl-wrap"><div class="tl-row"><div class="tl-name" style="font-size:10px;color:var(--text3)">名前</div><div class="tl-bar-wrap">';
+  [7,8,9,10,11,12,13,14,15,16,17,18,19].forEach(hh=>{const p=((hh*60-S)/R*100).toFixed(1);h+=`<span class="tl-hour-label" style="left:${p}%">${hh}</span><span class="tl-hour-line" style="left:${p}%"></span>`;});
+  h+='</div></div>';
+  [0,1,2].forEach(age=>state.children[age].forEach(c=>{
+    const s=timeToMin(c.start),e=timeToMin(c.end);
+    const l=((s-S)/R*100).toFixed(1),w=((e-s)/R*100).toFixed(1);
+    h+=`<div class="tl-row"><div class="tl-name">${c.name}</div><div class="tl-bar-wrap"><div class="tl-bar" style="left:${l}%;width:${w}%;background:${cols[age]}" title="${c.start}〜${c.end}"></div></div></div>`;
+  }));
+  document.getElementById('children-timeline').innerHTML=h+'</div>';
+}
+
+// ===================== 園児管理 =====================
+function switchChildTab(age){state.currentChildTab=age;[0,1,2].forEach(a=>document.getElementById('ctab-'+a).classList.toggle('active',a===age));renderChildrenContent();}
+function renderChildrenPage(){[0,1,2].forEach(a=>{const el=document.getElementById('ctab-'+a+'-count');if(el)el.textContent=state.children[a].length;});renderChildrenContent();}
+function renderChildrenContent(){
+  const age=state.currentChildTab,ch=state.children[age],r=RATIOS[age];
+  let h=`<div class="alert alert-info">👶 ${CLASS_NAMES[age]}：${ch.length}名 ／ 保育士1人${r}名まで ／ 最低${Math.ceil(ch.length/r)}名必要</div>
+  <div class="card"><div class="card-title">${CLASS_NAMES[age]} 園児一覧 <button class="btn btn-sm btn-primary" onclick="openAddChild(${age})">＋ 追加</button></div>
+  <div class="table-wrap"><table><thead><tr><th>ID</th><th>名前</th><th>登園</th><th>降園</th><th></th></tr></thead><tbody>`;
+  ch.forEach((c,i)=>{h+=`<tr>
+    <td><input type="text" value="${c.id}" onchange="state.children[${age}][${i}].id=this.value;autoSave()" style="width:80px"></td>
+    <td><input type="text" value="${c.name}" onchange="state.children[${age}][${i}].name=this.value;autoSave()" style="width:110px"></td>
+    <td><input type="time" value="${c.start}" onchange="state.children[${age}][${i}].start=this.value;autoSave()" style="width:115px"></td>
+    <td><input type="time" value="${c.end}" onchange="state.children[${age}][${i}].end=this.value;autoSave()" style="width:115px"></td>
+    <td><button class="btn btn-sm btn-danger" onclick="removeChild(${age},${i})">削除</button></td>
+  </tr>`;});
+  document.getElementById('children-content').innerHTML=h+`</tbody></table></div></div>`;
+}
+function removeChild(age,i){if(confirm('削除しますか？')){state.children[age].splice(i,1);autoSave();renderChildrenPage();}}
+function openAddChild(age){
+  showModal(`<div class="modal-title">👶 ${CLASS_NAMES[age]}クラスに追加</div>
+    <div class="form-row grid-2">
+      <div class="form-group"><div class="form-label">ID</div><input type="text" id="nc-id" value="${age}_${String(state.children[age].length+1).padStart(2,'0')}"></div>
+      <div class="form-group"><div class="form-label">名前</div><input type="text" id="nc-name" placeholder="例：田中たろう"></div>
+    </div>
+    <div class="form-row grid-2">
+      <div class="form-group"><div class="form-label">登園</div><input type="time" id="nc-s" value="08:30"></div>
+      <div class="form-group"><div class="form-label">降園</div><input type="time" id="nc-e" value="17:00"></div>
+    </div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal()">キャンセル</button><button class="btn btn-primary" onclick="addChild(${age})">追加</button></div>`);
+}
+function addChild(age){
+  const id=document.getElementById('nc-id').value.trim();if(!id){alert('IDを入力してください');return;}
+  state.children[age].push({id,name:document.getElementById('nc-name').value||id,start:document.getElementById('nc-s').value,end:document.getElementById('nc-e').value});
+  autoSave();closeModal();renderChildrenPage();
+}
+
+// ===================== 職員管理 =====================
+function switchStaffTab(t){state.currentStaffTab=t;['full','part'].forEach(x=>document.getElementById('stab-'+x).classList.toggle('active',x===t));renderStaffContent();}
+function renderStaffPage(){
+  const fe=document.getElementById('stab-full-count');if(fe)fe.textContent=state.staff.filter(s=>s.type==='full').length;
+  const pe=document.getElementById('stab-part-count');if(pe)pe.textContent=state.staff.filter(s=>s.type==='part').length;
+  renderStaffContent();
+}
+function renderStaffContent(){
+  const t=state.currentStaffTab,staff=state.staff.filter(s=>s.type===t);
+  const clb={0:'0歳児担当',1:'1歳児担当',2:'2歳児担当','free':'フリー'};
+  const dayBg=['#EDE9FE','#DBEAFE','#D1FAE5','#FEF3C7','#FCE7F3'];
+  const dayTc=['#5B21B6','#1E40AF','#065F46','#92400E','#9D174D'];
+
+  if(t==='full'){
+    let h=`<div class="alert alert-info" style="font-size:12px">
+      💡 各曜日の欄：<strong>空欄</strong>=自動振り分け　<strong>パターンID</strong>（例:L1）=そのシフト固定　<strong>時間</strong>（例:12:30-18:30）=時間固定　<strong>休み</strong>=その曜日は休み
+    </div>
+    <div class="card"><div class="card-title">正社員一覧 <button class="btn btn-sm btn-primary" onclick="openAddStaff('full')">＋ 追加</button></div>
+    <div class="table-wrap"><table><thead><tr>
+      <th>ID</th><th>名前</th><th>担当クラス</th>
+      ${[0,1,2,3,4].map(d=>`<th style="background:${dayBg[d]};color:${dayTc[d]};text-align:center">${'月火水木金'[d]}</th>`).join('')}
+      <th></th>
+    </tr></thead><tbody>`;
+    staff.forEach(s=>{
+      const idx=state.staff.indexOf(s);
+      const fdo=s.fixedDayOverrides||{};
+      h+=`<tr>
+        <td><input type="text" value="${s.id}" onchange="state.staff[${idx}].id=this.value;autoSave()" style="width:46px"></td>
+        <td><input type="text" value="${s.name}" onchange="state.staff[${idx}].name=this.value;autoSave()" style="width:88px"></td>
+        <td><select onchange="state.staff[${idx}].roomClass=this.value==='free'?'free':parseInt(this.value);autoSave()" style="width:96px">
+          ${[0,1,2,'free'].map(c=>`<option value="${c}" ${String(s.roomClass)===String(c)?'selected':''}>${clb[c]}</option>`).join('')}
+        </select></td>
+        ${[0,1,2,3,4].map(d=>{
+          const v=fdo[d]||'';
+          const isOff=v==='休み';
+          const cellBg=isOff?'#F3F4F6':(v?'#EEF0FE':'transparent');
+          const textCol=isOff?'#9CA3AF':(v?'#4338CA':'');
+          return `<td style="background:${cellBg};padding:4px">
+            <div style="display:flex;align-items:center;gap:3px">
+              <input type="text" value="${v}" placeholder="自動"
+                onchange="updateFullDayOverride(${idx},${d},this.value)"
+                style="width:82px;font-size:11px;background:transparent;border-color:${v?'#818CF8':'var(--border2)'};color:${textCol}">
+              <button onclick="toggleDayOff(${idx},${d})" title="${isOff?'自動に戻す':'休みにする'}"
+                style="padding:2px 5px;font-size:10px;border:0.5px solid var(--border2);border-radius:4px;cursor:pointer;background:${isOff?'#FEE2E2':'var(--bg2)'};color:${isOff?'#991B1B':'var(--text2)'};white-space:nowrap">
+                ${isOff?'✗休':'休'}
+              </button>
+            </div>
+          </td>`;
+        }).join('')}
+        <td style="white-space:nowrap;padding:4px">
+          <button class="btn btn-sm" onclick="openFixedDayHelper(${idx})" title="まとめて設定">✏️</button>
+          <button class="btn btn-sm btn-danger" onclick="removeStaff(${idx})">削除</button>
+        </td>
+      </tr>`;
+    });
+    h+=`</tbody></table></div></div>`;
+    document.getElementById('staff-content').innerHTML=h;
+  }else{
+    let h=`<div class="card"><div class="card-title">アルバイト一覧 <button class="btn btn-sm btn-primary" onclick="openAddStaff('part')">＋ 追加</button></div>
+    <div class="table-wrap"><table><thead><tr><th>ID</th><th>名前</th><th>担当</th>
+    ${[0,1,2,3,4].map(d=>`<th style="background:${dayBg[d]};color:${dayTc[d]};text-align:center">${'月火水木金'[d]}</th>`).join('')}
+    <th></th></tr></thead><tbody>`;
+    staff.forEach(s=>{
+      const idx=state.staff.indexOf(s),ws=s.weeklySchedule||{};
+      h+=`<tr>
+        <td><input type="text" value="${s.id}" onchange="state.staff[${idx}].id=this.value;autoSave()" style="width:65px"></td>
+        <td><input type="text" value="${s.name}" onchange="state.staff[${idx}].name=this.value;autoSave()" style="width:110px"></td>
+        <td><select onchange="state.staff[${idx}].roomClass=this.value==='free'?'free':parseInt(this.value);autoSave()" style="width:90px">
+          ${[0,1,2,'free'].map(c=>`<option value="${c}" ${String(s.roomClass)===String(c)?'selected':''}>${{0:'0歳',1:'1歳',2:'2歳','free':'Free'}[c]}</option>`).join('')}
+        </select></td>
+        ${[0,1,2,3,4].map(d=>{
+          const v=ws[d]||'';
+          const isOff=!v||v==='休み';
+          return `<td style="background:${isOff?'#F3F4F6':'transparent'};padding:4px">
+            <div style="display:flex;align-items:center;gap:3px">
+              <input type="text" value="${v}" placeholder="休み"
+                onchange="updatePart(${idx},${d},this.value)"
+                style="width:90px;font-size:11px;background:transparent">
+              <button onclick="togglePartOff(${idx},${d})" title="${isOff?'出勤にする':'休みにする'}"
+                style="padding:2px 5px;font-size:10px;border:0.5px solid var(--border2);border-radius:4px;cursor:pointer;background:${isOff?'#FEE2E2':'var(--bg2)'};color:${isOff?'#991B1B':'var(--text2)'}">
+                ${isOff?'✗休':'休'}
+              </button>
+            </div>
+          </td>`;
+        }).join('')}
+        <td><button class="btn btn-sm btn-danger" onclick="removeStaff(${idx})">削除</button></td>
+      </tr>`;
+    });
+    h+=`</tbody></table></div></div><div class="alert alert-info" style="font-size:12px">💡 形式：08:00-16:00。空欄・「休み」で休日扱い。「休」ボタンで即切替。</div>`;
+    document.getElementById('staff-content').innerHTML=h;
+  }
+}
+
+// 正社員の曜日固定を更新
+function updateFullDayOverride(idx,day,val){
+  if(!state.staff[idx].fixedDayOverrides)state.staff[idx].fixedDayOverrides={};
+  const v=val.trim();
+  if(v)state.staff[idx].fixedDayOverrides[day]=v;
+  else delete state.staff[idx].fixedDayOverrides[day];
+  autoSave();renderStaffContent();
+}
+
+// 正社員の曜日休み切替ボタン
+function toggleDayOff(idx,day){
+  if(!state.staff[idx].fixedDayOverrides)state.staff[idx].fixedDayOverrides={};
+  const fdo=state.staff[idx].fixedDayOverrides;
+  if(fdo[day]==='休み')delete fdo[day]; else fdo[day]='休み';
+  autoSave();renderStaffContent();
+}
+
+// アルバイトの曜日休み切替ボタン
+function togglePartOff(idx,day){
+  if(!state.staff[idx].weeklySchedule)state.staff[idx].weeklySchedule={};
+  const ws=state.staff[idx].weeklySchedule;
+  ws[day]=(ws[day]==='休み'||!ws[day])?'09:00-17:00':'休み';
+  autoSave();renderStaffContent();
+}
+
+// 固定入力サポートモーダル（曜日ごとにパターンをドロップダウンで選べる）
+function openFixedDayHelper(idx){
+  const s=state.staff[idx];
+  const fdo=s.fixedDayOverrides||{};
+  const dayNames=['月','火','水','木','金'];
+  let rows=dayNames.map((name,d)=>`
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+      <span style="width:24px;font-weight:600;font-size:13px">${name}</span>
+      <select id="fdo-sel-${d}" style="flex:1" onchange="document.getElementById('fdo-txt-${d}').value=this.value">
+        <option value="">（空欄＝自動）</option>
+        <option value="休み">休み</option>
+        ${state.patterns.map(p=>`<option value="${p.id}" ${fdo[d]===p.id?'selected':''}>${p.name}（${p.start}〜${p.end}）</option>`).join('')}
+        <option value="custom">時間を直接入力...</option>
+      </select>
+      <input type="text" id="fdo-txt-${d}" value="${fdo[d]||''}" placeholder="例:12:30-18:30" style="width:130px;font-size:12px">
+    </div>`).join('');
+  showModal(`<div class="modal-title">✏️ ${s.name} の曜日固定シフト設定</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:12px">各曜日のシフトを設定します。空欄にすると自動振り分けされます。</div>
+    ${rows}
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">キャンセル</button>
+      <button class="btn btn-primary" onclick="saveFixedDayHelper(${idx})">保存</button>
+    </div>`);
+}
+
+function saveFixedDayHelper(idx){
+  if(!state.staff[idx].fixedDayOverrides)state.staff[idx].fixedDayOverrides={};
+  [0,1,2,3,4].forEach(d=>{
+    const v=(document.getElementById('fdo-txt-'+d)||{value:''}).value.trim();
+    if(v&&v!=='custom')state.staff[idx].fixedDayOverrides[d]=v;
+    else delete state.staff[idx].fixedDayOverrides[d];
+  });
+  autoSave();closeModal();renderStaffContent();
+}
+
+function updatePart(idx,day,val){if(!state.staff[idx].weeklySchedule)state.staff[idx].weeklySchedule={};state.staff[idx].weeklySchedule[day]=val||'休み';autoSave();}
+function removeStaff(idx){if(confirm('削除しますか？')){state.staff.splice(idx,1);autoSave();renderStaffPage();}}
+function openAddStaff(type){
+  const clb={0:'0歳児担当',1:'1歳児担当',2:'2歳児担当','free':'フリー'};
+  showModal(`<div class="modal-title">職員を追加（${type==='full'?'正社員':'アルバイト'}）</div>
+    <div class="form-row grid-2">
+      <div class="form-group"><div class="form-label">ID</div><input type="text" id="ns-id" placeholder="k"></div>
+      <div class="form-group"><div class="form-label">名前</div><input type="text" id="ns-name" placeholder="K先生"></div>
+    </div>
+    <div class="form-group" style="margin-bottom:12px"><div class="form-label">担当クラス</div>
+      <select id="ns-cls">${[0,1,2,'free'].map(c=>`<option value="${c}">${clb[c]}</option>`).join('')}</select>
+    </div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal()">キャンセル</button><button class="btn btn-primary" onclick="addStaff('${type}')">追加</button></div>`);
+}
+function addStaff(type){
+  const id=document.getElementById('ns-id').value.trim();if(!id){alert('IDを入力');return;}
+  const rc=document.getElementById('ns-cls').value;
+  const roomClass=rc==='free'?'free':parseInt(rc);
+  const b={id,name:document.getElementById('ns-name').value||id,type,roomClass,fixedDayOverrides:{},offDays:[]};
+  if(type==='part')b.weeklySchedule={0:'09:00-17:00',1:'09:00-17:00',2:'09:00-17:00',3:'09:00-17:00',4:'09:00-17:00'};
+  state.staff.push(b);autoSave();closeModal();renderStaffPage();
+}
+
+// ===================== シフトパターン =====================
+function renderPatternsPage(){
+  let h=`<div class="table-wrap"><table><thead><tr><th>ID</th><th>名前</th><th>開始</th><th>終了</th><th>種別</th><th></th></tr></thead><tbody>`;
+  state.patterns.forEach((p,i)=>{h+=`<tr>
+    <td><input type="text" value="${p.id}" onchange="state.patterns[${i}].id=this.value;autoSave()" style="width:60px"></td>
+    <td><input type="text" value="${p.name}" onchange="state.patterns[${i}].name=this.value;autoSave()" style="width:100px"></td>
+    <td><input type="time" value="${p.start}" onchange="state.patterns[${i}].start=this.value;autoSave()" style="width:115px"></td>
+    <td><input type="time" value="${p.end}" onchange="state.patterns[${i}].end=this.value;autoSave()" style="width:115px"></td>
+    <td><select onchange="state.patterns[${i}].type=this.value;autoSave()" style="width:90px">
+      <option value="hayaban" ${p.type==='hayaban'?'selected':''}>早番</option>
+      <option value="nakaban" ${p.type==='nakaban'?'selected':''}>中番</option>
+      <option value="ossoban" ${p.type==='ossoban'?'selected':''}>遅番</option>
+    </select></td>
+    <td><button class="btn btn-sm btn-danger" onclick="removePattern(${i})">削除</button></td>
+  </tr>`;});
+  document.getElementById('patterns-table').innerHTML=h+`</tbody></table></div>`;
+}
+function removePattern(i){if(confirm('削除しますか？')){state.patterns.splice(i,1);autoSave();renderPatternsPage();}}
+function openAddPattern(){
+  showModal(`<div class="modal-title">シフトパターンを追加</div>
+    <div class="form-row grid-2">
+      <div class="form-group"><div class="form-label">ID</div><input type="text" id="np-id" placeholder="M1"></div>
+      <div class="form-group"><div class="form-label">名前</div><input type="text" id="np-name" placeholder="特番①"></div>
+    </div>
+    <div class="form-row grid-3">
+      <div class="form-group"><div class="form-label">開始</div><input type="time" id="np-s" value="08:00"></div>
+      <div class="form-group"><div class="form-label">終了</div><input type="time" id="np-e" value="16:30"></div>
+      <div class="form-group"><div class="form-label">種別</div><select id="np-t"><option value="hayaban">早番</option><option value="nakaban">中番</option><option value="ossoban">遅番</option></select></div>
+    </div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal()">キャンセル</button><button class="btn btn-primary" onclick="addPattern()">追加</button></div>`);
+}
+function addPattern(){
+  const id=document.getElementById('np-id').value.trim();if(!id){alert('IDを入力');return;}
+  state.patterns.push({id,name:document.getElementById('np-name').value||id,start:document.getElementById('np-s').value,end:document.getElementById('np-e').value,type:document.getElementById('np-t').value});
+  autoSave();closeModal();renderPatternsPage();
+}
+
+// ===================== 配置計算コア =====================
+
+const GODO_START = timeToMin('09:00'); // 合同保育 → クラス別に切り替わる時刻
+const GODO_END   = timeToMin('17:00'); // クラス別 → 合同保育に切り替わる時刻
+
+// 時刻tが合同保育時間帯かどうか
+function isGodoTime(t){ return t < GODO_START || t >= GODO_END; }
+
+// 時刻tに在園している子の数（クラス別）
+function kidsAt(t){
+  return [0,1,2].map(age=>({
+    age,
+    kids: state.children[age].filter(c=>timeToMin(c.start)<=t && t<timeToMin(c.end)).length
+  }));
+}
+
+// 時刻tの必要保育士数を返す
+// 合同保育: クラスごとに ceil(kids/ratio) を計算して合算 → 合計1つ
+// クラス別: クラスごとに ceil(kids/ratio)
+function calcNeeds(t){
+  const arr = kidsAt(t);
+  const perClass = arr.map(({age,kids})=>({
+    age, kids,
+    need: kids>0 ? Math.ceil(kids/RATIOS[age]) : 0,
+    raw:  kids>0 ? kids/RATIOS[age] : 0  // 小数のまま保持
+  }));
+  if(isGodoTime(t)){
+    // ★ 小数点以降を合体: 各クラスの生の必要数（小数）を合算してからceil
+    // 例: 0歳4名→1.33 + 1歳4名→0.80 + 2歳3名→0.50 = 2.63 → ceil = 3名
+    const totalNeed = Math.ceil(perClass.reduce((s,c)=>s+c.raw, 0));
+    const totalKids = perClass.reduce((s,c)=>s+c.kids, 0);
+    return { isGodo:true, totalNeed, totalKids, perClass };
+  }
+  return { isGodo:false, perClass };
+}
+
+// ===================== 休憩時間計算 =====================
+// ===================== 休憩時間（表示用のみ・配置計算には影響しない） =====================
+function getBreakDuration(shiftMinutes){
+  if(shiftMinutes>=540) return 60; // 9時間以上（L1: 540分） → 60分
+  if(shiftMinutes>=360) return 45; // 6時間以上（H1〜L2: 510分など） → 45分
+  return 0;
+}
+
+// 職員の休憩時間を計算して返す（クラス内で順番にずらす）
+function buildBreakMap(key){
+  const sch=state.schedule[key]||{};
+  const breakMap={};
+  // ガントチャートのスロット幅（15分）に合わせて丸める
+  const SLOT=15;
+  [0,1,2,'free'].forEach(cls=>{
+    const staffInClass=state.staff.filter(s=>
+      s.type==='full'&&(cls==='free'?s.roomClass==='free':Number(s.roomClass)===cls)
+    );
+    staffInClass.forEach((s,i)=>{
+      const val=sch[s.id];
+      if(!val||val==='休み') return;
+      const r=getShiftRange(val);
+      if(!r) return;
+      const breakLen=getBreakDuration(r.end-r.start);
+      if(breakLen===0) return;
+      const winStart=timeToMin('13:00');
+      const maxStart=timeToMin('15:00')-breakLen;
+      const step=breakLen===45?45:60;
+      // 計算した開始時刻をスロット単位（30分）に切り上げ
+      const rawStart=Math.min(winStart+i*step, maxStart);
+      const breakStart=Math.ceil(rawStart/SLOT)*SLOT;
+      const breakEnd=breakStart+breakLen;
+      // breakEndもスロット境界に合わせる（切り上げ）
+      const breakEndSlot=Math.ceil(breakEnd/SLOT)*SLOT;
+      breakMap[s.id]={breakStart, breakEnd:breakEndSlot, breakLen};
+    });
+  });
+  return breakMap;
+}
+
+// 時刻tに勤務中の職員（配置計算用・休憩は無視）
+function workingAt(sch, t){
+  return state.staff.filter(s=>{
+    const r=getShiftRange(sch[s.id]);
+    return r&&r.start<=t&&t<=r.end;
+  });
+}
+
+// 時刻tの充足状況を返す（フリー・ヘルプを最適に割り当て）
+function calcCoverage(sch, t){
+  const working = workingAt(sch, t);
+  const needsInfo = calcNeeds(t);
+
+  if(needsInfo.isGodo){
+    const count = working.length;
+    const ok = count >= needsInfo.totalNeed;
+    return {
+      ok, isGodo:true,
+      totalCount:count, totalNeed:needsInfo.totalNeed, totalKids:needsInfo.totalKids,
+      needs:needsInfo.perClass,
+      counts:[count,0,0],
+      names:[working.map(s=>s.name),[],[]]
+    };
+  }
+
+  const counts = [0,0,0];
+  const names  = [[],[],[]];
+  const freePool = [];
+
+  working.forEach(s=>{
+    const rc = s.roomClass;
+    if(rc==='free'){ freePool.push(s); return; }
+    const a = Number(rc);
+    if(a>=0&&a<=2){ counts[a]++; names[a].push(s.name); }
+  });
+
+  const pc = needsInfo.perClass;
+
+  for(const s of freePool){
+    let wa=-1,wg=0;
+    pc.forEach(({age,need})=>{
+      const g=need-counts[age];
+      if(g>wg){wg=g;wa=age;}
+    });
+    if(wa===-1||wg<=0) break;
+    counts[wa]++; names[wa].push(s.name+'(F)');
+  }
+
+  working.forEach(s=>{
+    const rc=s.roomClass; if(rc==='free') return;
+    const myAge=Number(rc); if(myAge<0||myAge>2) return;
+    const others=working.filter(o=>o.id!==s.id&&Number(o.roomClass)===myAge&&o.type==='full').length;
+    if(others<1) return;
+    let wa=-1,wg=0;
+    pc.forEach(({age,need})=>{
+      if(age===myAge) return;
+      const g=need-counts[age];
+      if(g>wg){wg=g;wa=age;}
+    });
+    if(wa===-1||wg<=0) return;
+    counts[wa]++; names[wa].push(s.name+'(H)');
+  });
+
+  const ok = pc.every(({age,need})=>need===0||counts[age]>=need);
+  return { ok, isGodo:false, counts, needs:pc, names };
+}
+
+// 15分単位の充足スロット一覧
+function calcSlots(dateObj, step=15){
+  const key=dateKey(dateObj);
+  const sch=state.schedule[key]||{};
+  const S=timeToMin('07:00'), E=timeToMin('19:30');
+  const res={0:[],1:[],2:[], godo:[]};
+
+  for(let t=S;t<E;t+=step){
+    const cov=calcCoverage(sch,t);
+    if(cov.isGodo){
+      if(cov.totalKids>0)
+        res.godo.push({t,kids:cov.totalKids,need:cov.totalNeed,count:cov.totalCount,ok:cov.ok,names:cov.names[0]});
+    } else {
+      cov.needs.forEach(({age,kids,need})=>{
+        if(kids===0) return;
+        const count=cov.counts[age];
+        res[age].push({t,kids,need,count,ok:count>=need,names:cov.names[age]});
+      });
+    }
+  }
+  return res;
+}
+
+function countAt(sch,age,t){
+  const cov=calcCoverage(sch,t);
+  return {count:cov.counts[age]||0,names:cov.names[age]||[]};
+}
+
+// ===================== 自動生成（充足最優先） =====================
+function generateSchedule(){
+  let si=document.getElementById('schedule-start').value;
+  if(!si && state.scheduleStartDate) si=dateKey(state.scheduleStartDate);
+  if(!si){alert('開始日を選択してください');return;}
+  const parts=si.split('-').map(Number);
+  const startDate=new Date(parts[0],parts[1]-1,parts[2]);
+  if(startDate.getDay()!==1){alert('月曜日を選択してください');return;}
+  document.getElementById('schedule-start').value=si;
+
+  const btn=document.querySelector('button[onclick="generateSchedule()"]');
+  const origText=btn?btn.textContent:'';
+  if(btn){btn.disabled=true;btn.textContent='⏳ 生成中...';}
+  document.getElementById('schedule-alert').innerHTML='<div class="alert alert-info">⏳ シフトを計算しています...</div>';
+
+  setTimeout(()=>{
+    try{
+      state.scheduleStartDate=startDate;
+      state.schedule={};
+      const full=state.staff.filter(s=>s.type==='full');
+
+      // 各正社員のパターン使用回数（2週間通算・偏りなしのため）
+      const staffPatCnt={};
+      full.forEach(s=>{
+        staffPatCnt[s.id]={};
+        state.patterns.forEach(p=>{ staffPatCnt[s.id][p.id]=0; });
+      });
+
+      for(let w=1;w<=2;w++){
+        getWeekDates(startDate,w).forEach(dateObj=>{
+          const key=dateKey(dateObj);
+          state.schedule[key]={};
+          const dow=getDow(dateObj);
+
+          // Step1: アルバイトの固定スケジュール
+          state.staff.filter(s=>s.type==='part').forEach(s=>{
+            const v=(s.weeklySchedule||{})[dow];
+            state.schedule[key][s.id]=(!v||v==='休み')?'休み':v;
+          });
+
+          // Step2: 正社員の固定曜日（'休み'含む）
+          full.forEach(s=>{
+            const v=(s.fixedDayOverrides||{})[dow];
+            if(v!==undefined) state.schedule[key][s.id]=v;
+          });
+
+          // Step3: 固定なし正社員を割り当て
+          const autoStaff=full.filter(s=>state.schedule[key][s.id]===undefined);
+          smartAssign(key, autoStaff, staffPatCnt);
+
+          // 使用パターンを記録（偏りなし計算のため）
+          autoStaff.forEach(s=>{
+            const v=state.schedule[key][s.id];
+            if(v&&v!=='休み'&&staffPatCnt[s.id]&&staffPatCnt[s.id][v]!==undefined){
+              staffPatCnt[s.id][v]++;
+            }
+          });
+        });
+      }
+      autoSave();
+      renderScheduleTable();
+      checkAlerts();
+    }finally{
+      if(btn){btn.disabled=false;btn.textContent=origText;}
+    }
+  }, 30);
+}
+
+// 正社員を8パターンに1人ずつ（偏りなし）+ 充足保証で割り当て
+function smartAssign(key, autoStaff, staffPatCnt){
+  const sch=state.schedule[key];
+  const S=timeToMin('07:00'), E=timeToMin('19:30');
+  const orderedPats=[...state.patterns].sort((a,b)=>timeToMin(a.start)-timeToMin(b.start));
+
+  // Step A: 8パターンに1人ずつ割り当て
+  // 各パターンに「最もそのパターンを使っていない人」を選ぶ（偏りなし）
+  const assignedToday=new Set();
+
+  orderedPats.forEach(pat=>{
+    // 固定などで既にこのパターンに誰かいる場合はスキップ
+    if(autoStaff.some(s=>sch[s.id]===pat.id)) return;
+
+    // まだ今日割り当てられていない人から選ぶ
+    const cands=autoStaff.filter(s=>!assignedToday.has(s.id)&&!sch[s.id]);
+    if(!cands.length) return;
+
+    // このパターンの使用回数が最少の人を選ぶ（同数ならランダム）
+    cands.sort((a,b)=>{
+      const ca=(staffPatCnt[a.id]||{})[pat.id]||0;
+      const cb=(staffPatCnt[b.id]||{})[pat.id]||0;
+      return ca!==cb ? ca-cb : Math.random()-0.5;
+    });
+
+    sch[cands[0].id]=pat.id;
+    assignedToday.add(cands[0].id);
+  });
+
+  // Step B: 未割り当ての人に充足考慮で割り当て
+  let unassigned=autoStaff.filter(s=>!sch[s.id]);
+
+  for(let t=S;t<E;t+=15){
+    if(!unassigned.length) break;
+    const cov=calcCoverage(sch,t);
+    let gap=0,targetAge=-1;
+    if(cov.isGodo){
+      if(!cov.totalKids) continue;
+      gap=cov.totalNeed-cov.totalCount;
+    } else {
+      cov.needs.forEach(({age,kids,need})=>{
+        if(!kids) return;
+        const g=need-cov.counts[age];
+        if(g>gap){gap=g;targetAge=age;}
+      });
+    }
+    if(gap<=0) continue;
+
+    const coverPats=state.patterns
+      .filter(p=>timeToMin(p.start)<=t&&timeToMin(p.end)>=t)
+      .sort((a,b)=>(timeToMin(b.end)-timeToMin(b.start))-(timeToMin(a.end)-timeToMin(a.start)));
+    if(!coverPats.length) continue;
+
+    const nc=unassigned.filter(s=>{const r=getShiftRange(sch[s.id]);return !r||r.end<t||r.start>t;});
+    const seen=new Set();const sorted=[];
+    const add=s=>{if(!seen.has(s.id)){seen.add(s.id);sorted.push(s);}};
+    if(cov.isGodo){
+      nc.filter(s=>s.roomClass==='free').forEach(add);
+      nc.filter(s=>s.roomClass!=='free').forEach(add);
+    } else {
+      nc.filter(s=>Number(s.roomClass)===targetAge).forEach(add);
+      nc.filter(s=>s.roomClass==='free').forEach(add);
+      nc.filter(s=>s.roomClass!=='free'&&Number(s.roomClass)!==targetAge).forEach(add);
+    }
+    for(let i=0;i<gap&&i<sorted.length;i++){
+      sch[sorted[i].id]=coverPats[0].id;
+      unassigned=unassigned.filter(s=>s.id!==sorted[i].id);
+    }
+  }
+
+  // Step C: それでも未割り当ての人には使用回数最少のパターンを割り当て
+  unassigned.forEach(s=>{
+    const cnt=staffPatCnt[s.id]||{};
+    const minV=Math.min(...state.patterns.map(p=>cnt[p.id]||0));
+    const minPats=state.patterns.filter(p=>(cnt[p.id]||0)===minV);
+    sch[s.id]=minPats[Math.floor(Math.random()*minPats.length)].id;
+  });
+
+  // Step D: 最終確認・残った不足を差し替えで解消
+  repairShortages(key, autoStaff);
+}
+
+// 不足解消（差し替え）
+// ルール: 人数充足に加え、クラス別時間帯は各クラスに正社員が必ず1名以上
+function repairShortages(key, autoStaff){
+  const sch=state.schedule[key];
+  const S=timeToMin('07:00'), E=timeToMin('19:30');
+
+  for(let iter=0;iter<100;iter++){
+    let worstGap=0,worstT=-1,worstAge=-1,worstIsGodo=false;
+
+    for(let t=S;t<E;t+=15){
+      const cov=calcCoverage(sch,t);
+      if(cov.isGodo){
+        if(cov.totalKids===0) continue;
+        const g=cov.totalNeed-cov.totalCount;
+        if(g>worstGap){worstGap=g;worstT=t;worstAge=-1;worstIsGodo=true;}
+      } else {
+        cov.needs.forEach(({age,kids,need})=>{
+          if(kids===0) return;
+          // ① 人数不足チェック
+          const g=need-cov.counts[age];
+          if(g>worstGap){worstGap=g;worstT=t;worstAge=age;worstIsGodo=false;}
+
+          // ② 正社員0名チェック（人数充足していても正社員が必要）
+          if(g<=0){
+            const fullInClass=workingAt(sch,t).filter(s=>
+              s.type==='full'&&(Number(s.roomClass)===age||s.roomClass==='free')
+            ).length;
+            // フリー正社員の割り当て済み数も考慮（calcCoverage内でフリーが他クラスに回っている可能性）
+            // 簡略化: そのクラス担当の正社員が0人かどうかだけ見る
+            const ownFullInClass=workingAt(sch,t).filter(s=>
+              s.type==='full'&&Number(s.roomClass)===age
+            ).length;
+            const freeFullWorking=workingAt(sch,t).filter(s=>
+              s.type==='full'&&s.roomClass==='free'
+            ).length;
+            if(ownFullInClass===0&&freeFullWorking===0){
+              // 正社員が一人もいない → gap=1として扱う
+              if(1>worstGap){worstGap=1;worstT=t;worstAge=age;worstIsGodo=false;}
+            }
+          }
+        });
+      }
+    }
+    if(worstGap<=0) break;
+
+    const coverPats=state.patterns
+      .filter(p=>timeToMin(p.start)<=worstT&&timeToMin(p.end)>=worstT)
+      .sort((a,b)=>(timeToMin(b.end)-timeToMin(b.start))-(timeToMin(a.end)-timeToMin(a.start)));
+    if(!coverPats.length) break;
+
+    // 差し替え候補: autoStaff でworstTをカバーしていない人
+    const nc=autoStaff.filter(s=>{
+      if(sch[s.id]==='休み') return false;
+      const r=getShiftRange(sch[s.id]);
+      return !r||r.end<worstT||r.start>worstT;
+    });
+
+    const seen=new Set();const sorted=[];
+    const add=s=>{if(!seen.has(s.id)){seen.add(s.id);sorted.push(s);}};
+    if(worstIsGodo){
+      nc.filter(s=>s.roomClass==='free').forEach(add);
+      nc.filter(s=>s.roomClass!=='free').forEach(add);
+    } else {
+      // 正社員不在補完: 担当クラスの正社員を優先
+      nc.filter(s=>Number(s.roomClass)===worstAge).forEach(add);
+      nc.filter(s=>s.roomClass==='free').forEach(add);
+      nc.filter(s=>s.roomClass!=='free'&&Number(s.roomClass)!==worstAge).forEach(add);
+    }
+
+    if(!sorted.length) break;
+    sch[sorted[0].id]=coverPats[0].id;
+  }
+}
+
+function clearSchedule(){
+  if(!confirm('シフトをクリアしますか？'))return;
+  state.schedule={};autoSave();renderScheduleTable();
+}
+
+function autoAssignParts(){
+  if(!state.scheduleStartDate){alert('先にシフトを生成してください');return;}
+  for(let w=1;w<=2;w++){
+    getWeekDates(state.scheduleStartDate,w).forEach(d=>{
+      const key=dateKey(d);
+      if(!state.schedule[key])state.schedule[key]={};
+      const dow=getDow(d);
+      state.staff.filter(s=>s.type==='part').forEach(s=>{
+        const v=(s.weeklySchedule||{})[dow];
+        state.schedule[key][s.id]=(!v||v==='休み')?'休み':v;
+      });
+    });
+  }
+  autoSave();renderScheduleTable();checkAlerts();
+}
+function switchWeek(w){
+  state.currentWeek=w;
+  [1,2].forEach(x=>document.getElementById('week'+x+'-tab').classList.toggle('active',x===w));
+  renderScheduleTable();
+}
+function renderSchedulePage(){
+  if(!document.getElementById('schedule-start').value){
+    const t=new Date();
+    const dw=t.getDay(),df=dw===0?1:(dw===1?0:8-dw);
+    const m=new Date(t.getFullYear(),t.getMonth(),t.getDate()+df);
+    document.getElementById('schedule-start').value=dateKey(m);
+  }
+  renderScheduleTable();
+}
+function renderScheduleTable(){
+  if(!state.scheduleStartDate){
+    document.getElementById('schedule-table-wrap').innerHTML='<div style="color:var(--text2);font-size:13px;padding:20px 0">開始日を選択して「🪄 自動生成」をクリックしてください</div>';
+    return;
+  }
+  const dates=getWeekDates(state.scheduleStartDate,state.currentWeek);
+  let h=`<table><thead><tr><th>職員名</th><th>種別</th>`;
+  dates.forEach((d,i)=>{h+=`<th><span class="day-badge ${DAY_CLASSES[i]}">${DAYS[i]}</span> ${formatDate(d)}</th>`;});
+  h+=`</tr></thead><tbody>`;
+  state.staff.forEach(s=>{
+    h+=`<tr><td><strong>${s.name}</strong></td><td><span class="badge ${s.type==='full'?'badge-full':'badge-part'}">${s.type==='full'?'正社員':'バイト'}</span></td>`;
+    dates.forEach(d=>{
+      const key=dateKey(d);
+      const val=(state.schedule[key]&&state.schedule[key][s.id])||'';
+      const dow=getDow(d);
+      if(s.type==='full'){
+        const pat=state.patterns.find(p=>p.id===val);
+        const fixed=!!(s.fixedDayOverrides&&s.fixedDayOverrides[dow]!==undefined);
+        const lbl=pat?`${pat.name} (${pat.start}〜${pat.end})`:val;
+        // 休憩時間を計算して表示
+        let breakLabel='';
+        if(val&&val!=='休み'){
+          const bm=buildBreakMap(key);
+          const br=bm[s.id];
+          if(br) breakLabel=`<span style="font-size:10px;color:var(--text3);margin-left:2px">🍵${minToTime(br.breakStart)}-${minToTime(br.breakEnd)}</span>`;
+        }
+        h+=`<td><div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+          ${val&&val!=='休み'?`<span class="sc sc-${pat?pat.type:''} ${fixed?'sc-fixed':''}">${lbl||val}</span>${breakLabel}`:'<span class="sc sc-off">休み</span>'}
+          <select style="font-size:11px;padding:3px 5px;border-radius:5px;border:0.5px solid var(--border2);background:var(--bg2);color:var(--text);width:auto" onchange="qSet('${s.id}','${key}',this.value)">
+            <option value="">変更▾</option>
+            ${state.patterns.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}
+            <option value="休み">休み</option>
+          </select>
+        </div></td>`;
+      }else{
+        h+=`<td><div style="display:flex;align-items:center;gap:5px">
+          ${val&&val!=='休み'?`<span class="sc sc-part">${val}</span>`:'<span class="sc sc-off">休み</span>'}
+          <input type="text" value="${val}" placeholder="08:00-16:00" onchange="qSet('${s.id}','${key}',this.value)" style="width:108px;font-size:11px;padding:3px 6px">
+        </div></td>`;
+      }
+    });
+    h+=`</tr>`;
+  });
+  document.getElementById('schedule-table-wrap').innerHTML=h+`</tbody></table>`;
+  checkAlerts();
+}
+function qSet(sid,dkey,val){
+  if(!state.schedule[dkey])state.schedule[dkey]={};
+  state.schedule[dkey][sid]=val;autoSave();renderScheduleTable();
+}
+
+// ★ FIX5: checkAlerts も calcSlots(15分)で判定
+function checkAlerts(){
+  if(!state.scheduleStartDate){document.getElementById('schedule-alert').innerHTML='';return;}
+  const warns=[];
+  for(let w=1;w<=2;w++){
+    getWeekDates(state.scheduleStartDate,w).forEach(d=>{
+      const probs=getProblems(d);
+      if(probs.length>0)warns.push(`<strong>${formatDate(d)}</strong>：${probs.slice(0,2).join('、')}${probs.length>2?` 他${probs.length-2}件`:''}`);
+    });
+  }
+  if(warns.length>0){
+    document.getElementById('schedule-alert').innerHTML=`<div class="alert alert-warn">⚠️ 配置不足の日があります。もう一度「🪄 自動生成」を押してみてください：<br>${warns.slice(0,6).join('<br>')}${warns.length>6?`<br>…他${warns.length-6}日`:''}</div>`;
+  }else if(Object.keys(state.schedule).length>0){
+    document.getElementById('schedule-alert').innerHTML=`<div class="alert alert-ok">✅ 2週間すべての日で配置基準を満たしています</div>`;
+  }else{
+    document.getElementById('schedule-alert').innerHTML='';
+  }
+}
+
+function getProblems(dateObj){
+  const slots=calcSlots(dateObj,15);
+  const key=dateKey(dateObj);
+  const sch=state.schedule[key]||{};
+  const probs=[];
+
+  // 合同保育スロットの不足
+  const firstGodo=slots.godo.find(s=>!s.ok);
+  if(firstGodo) probs.push(`合同保育 ${minToTime(firstGodo.t)}〜(${firstGodo.kids}名在園→${firstGodo.need}名必要・${firstGodo.count}名配置)`);
+
+  // クラス別スロットの不足 + 正社員不在チェック
+  [0,1,2].forEach(age=>{
+    // 人数不足
+    const first=slots[age].find(s=>!s.ok);
+    if(first) probs.push(`${CLASS_NAMES[age]} ${minToTime(first.t)}〜(${first.kids}名在園→${first.need}名必要・${first.count}名配置)`);
+
+    // 正社員不在チェック（人数充足でも正社員0名はNG）
+    const firstNoFull=slots[age].find(sl=>{
+      const w=workingAt(sch,sl.t);
+      const ownFull=w.filter(s=>s.type==='full'&&Number(s.roomClass)===age).length;
+      const freeFull=w.filter(s=>s.type==='full'&&s.roomClass==='free').length;
+      return ownFull===0&&freeFull===0&&sl.kids>0;
+    });
+    if(firstNoFull&&!first) probs.push(`${CLASS_NAMES[age]} ${minToTime(firstNoFull.t)}〜 正社員不在`);
+  });
+  return probs;
+}
+
+// ===================== 配置確認 =====================
+function renderCoverage(){
+  const v=document.getElementById('coverage-date').value;
+  if(!v){document.getElementById('coverage-result').innerHTML='<div class="alert alert-info">日付を選択してください</div>';return;}
+  const parts=v.split('-').map(Number);
+  const d=new Date(parts[0],parts[1]-1,parts[2]);
+  if(d.getDay()===0||d.getDay()===6){document.getElementById('coverage-result').innerHTML='<div class="alert alert-warn">⚠️ 土日は休みです</div>';return;}
+  const slots=calcSlots(d,15);
+  let h='';
+
+  // 合同保育セクション
+  if(slots.godo.length>0){
+    h+=`<div class="card"><div class="card-title"><span style="padding:2px 9px;border-radius:4px;font-size:11px;font-weight:600;background:#EDE9FE;color:#5B21B6;margin-right:8px">合同保育</span>9:00前 / 17:00以降（クラス合算）</div>`;
+    h+=`<div class="table-wrap"><table><thead><tr><th>時刻</th><th>在園計</th><th>必要</th><th>配置</th><th>状態</th><th>担当者</th></tr></thead><tbody>`;
+    let prev=null;
+    slots.godo.forEach(s=>{
+      const k=`${s.kids}-${s.need}-${s.count}-${s.ok}`;
+      if(k===prev)return;prev=k;
+      h+=`<tr><td>${minToTime(s.t)}</td><td>${s.kids}名</td><td>${s.need}名</td><td>${s.count}名</td>
+        <td><span class="badge" style="${s.ok?'background:var(--success-light);color:var(--success)':'background:var(--danger-light);color:var(--danger)'}">${s.ok?'✓ OK':'✗ 不足'}</span></td>
+        <td style="font-size:12px;color:var(--text2)">${s.names.join('、')||'—'}</td></tr>`;
+    });
+    h+=`</tbody></table></div></div>`;
+  }
+
+  // クラス別セクション
+  [0,1,2].forEach(age=>{
+    h+=`<div class="card"><div class="card-title"><span class="badge badge-${age}" style="margin-right:8px">${CLASS_NAMES[age]}</span>9:00〜17:00 クラス別（基準1：${RATIOS[age]}）</div>`;
+    const ss=slots[age];
+    if(ss.length===0){h+='<div style="color:var(--text2);font-size:13px;padding:8px 0">この時間帯は園児がいません</div>';}
+    else{
+      h+=`<div class="table-wrap"><table><thead><tr><th>時刻</th><th>在園数</th><th>必要</th><th>配置</th><th>状態</th><th>担当者</th></tr></thead><tbody>`;
+      let prev=null;
+      ss.forEach(s=>{
+        const k=`${s.kids}-${s.need}-${s.count}-${s.ok}`;
+        if(k===prev)return;prev=k;
+        h+=`<tr><td>${minToTime(s.t)}</td><td>${s.kids}名</td><td>${s.need}名</td><td>${s.count}名</td>
+          <td><span class="badge" style="${s.ok?'background:var(--success-light);color:var(--success)':'background:var(--danger-light);color:var(--danger)'}">${s.ok?'✓ OK':'✗ 不足'}</span></td>
+          <td style="font-size:12px;color:var(--text2)">${s.names.join('、')||'—'}</td></tr>`;
+      });
+      h+=`</tbody></table></div>`;
+    }
+    h+=`</div>`;
+  });
+  document.getElementById('coverage-result').innerHTML=h||'<div class="alert alert-info">シフトが生成されていません</div>';
+}
+
+// ===================== 管理用シフト表 =====================
+function renderPrintTable(){
+  if(!state.scheduleStartDate){document.getElementById('print-preview').innerHTML='<div class="alert alert-warn">先にシフトを生成してください</div>';return;}
+  let h='';
+  for(let w=1;w<=2;w++){
+    const dates=getWeekDates(state.scheduleStartDate,w);
+    h+=`<div class="card"><div class="card-title" style="font-size:15px;margin-bottom:16px">第${w}週 <span style="font-size:12px;font-weight:400;color:var(--text2)">${formatDate(dates[0])}（月）〜${formatDate(dates[4])}（金）</span></div>
+    <div class="table-wrap"><table style="border-collapse:collapse"><thead><tr>
+      <th style="border:0.5px solid var(--border2);background:var(--bg3)">職員名</th>
+      <th style="border:0.5px solid var(--border2);background:var(--bg3)">種別</th>`;
+    dates.forEach((d,i)=>{h+=`<th style="border:0.5px solid var(--border2);background:var(--bg3)"><span class="day-badge ${DAY_CLASSES[i]}">${DAYS[i]}</span> ${formatDate(d)}</th>`;});
+    h+=`</tr></thead><tbody>`;
+    state.staff.forEach(s=>{
+      h+=`<tr><td style="border:0.5px solid var(--border);font-weight:600;padding:7px 10px">${s.name}</td>
+        <td style="border:0.5px solid var(--border);padding:7px 10px"><span class="badge ${s.type==='full'?'badge-full':'badge-part'}">${s.type==='full'?'正社員':'バイト'}</span></td>`;
+      dates.forEach(d=>{
+        const key=dateKey(d);
+        const val=(state.schedule[key]&&state.schedule[key][s.id])||'';
+        const pat=s.type==='full'?state.patterns.find(p=>p.id===val):null;
+        const c=pat?`<strong>${pat.name}</strong><br><span style="font-size:10px;color:var(--text2)">${pat.start}〜${pat.end}</span>`:(val&&val!=='休み'?val:'<span style="color:var(--text3)">休み</span>');
+        h+=`<td style="border:0.5px solid var(--border);padding:7px 10px;text-align:center;font-size:12px">${c}</td>`;
+      });
+      h+=`</tr>`;
+    });
+    h+=`</tbody></table></div></div>`;
+  }
+  document.getElementById('print-preview').innerHTML=h;
+}
+
+// ===================== 配布用ガントチャート =====================
+const G_START=timeToMin('07:00');
+const G_END  =timeToMin('19:30');
+const G_STEP =15; // 15分単位で列
+
+const CLS_COLORS={
+  0:{bg:'#FEE2E2',tc:'#991B1B',lbl:'0歳'},
+  1:{bg:'#DBEAFE',tc:'#1E40AF',lbl:'1歳'},
+  2:{bg:'#D1FAE5',tc:'#065F46',lbl:'2歳'},
+  'free':{bg:'#EDE9FE',tc:'#5B21B6',lbl:'Free'},
+};
+const DAY_COLORS=[
+  {bg:'#EDE9FE',tc:'#5B21B6'},// 月
+  {bg:'#DBEAFE',tc:'#1E40AF'},// 火
+  {bg:'#D1FAE5',tc:'#065F46'},// 水
+  {bg:'#FEF3C7',tc:'#92400E'},// 木
+  {bg:'#FCE7F3',tc:'#9D174D'},// 金
+];
+
+function buildGanttDay(dateObj,weekLabel){
+  const dow=getDow(dateObj);
+  const dc=DAY_COLORS[dow];
+  const slots=[];
+  for(let t=G_START;t<G_END;t+=G_STEP)slots.push(t);
+  const totalSlots=slots.length;
+
+  let h=`<div class="gantt-section">`;
+  // ヘッダー
+  h+=`<div class="gantt-day-header">
+    <div class="gantt-day-badge" style="background:${dc.bg};color:${dc.tc}">${DAYS[dow]}曜日 ${formatDate(dateObj)}</div>
+    <div class="gantt-day-sub">${weekLabel} &nbsp;|&nbsp; ${minToTime(G_START)}〜${minToTime(G_END)}</div>
+  </div>`;
+
+  h+=`<div class="gantt-outer"><table class="gantt-tbl" style="table-layout:fixed;width:100%;min-width:820px">`;
+
+  // colgroup
+  h+=`<colgroup><col style="width:80px"><col style="width:32px">`;
+  slots.forEach(()=>{h+=`<col style="width:14px">`;});
+  h+=`</colgroup>`;
+
+  // ヘッダー行1: 1時間ごとのラベル（colspan=2）
+  // G_STARTが :30 始まりでも正しく表示するため、ラベル出力と列数を分けて管理
+  h+=`<thead><tr><th rowspan="2" style="border:1px solid #bbb;text-align:left;padding:4px 6px;font-size:11px;vertical-align:middle">氏名</th>
+    <th rowspan="2" style="border:1px solid #bbb;font-size:10px;vertical-align:middle">担当</th>`;
+
+  // slots配列をもとにcolspanを動的に計算
+  // 同じ「時」に属するスロットをグループ化してcolspanを決める
+  let i=0;
+  while(i<slots.length){
+    const t=slots[i];
+    const hour=Math.floor(t/60);
+    // この時間帯（hour）に属するスロット数をカウント
+    let span=0;
+    while(i+span<slots.length && Math.floor(slots[i+span]/60)===hour) span++;
+    h+=`<th colspan="${span}" class="g-hour-th" style="border:1px solid #bbb">${hour}:00</th>`;
+    i+=span;
+  }
+  h+=`</tr><tr>`;
+
+  // ヘッダー行2: :00 / :15 / :30 / :45 ラベル
+  slots.forEach(t=>{
+    const min=t%60;
+    const lbl=min===0?':00':min===15?':15':min===30?':30':':45';
+    const isHour=min===0;
+    h+=`<th class="${isHour?'g-hour-th':'g-half-th'}" style="border:1px solid #ddd;font-size:8px">${lbl}</th>`;
+  });
+  h+=`</tr></thead><tbody>`;
+
+  // 職員行
+  const breakMap=buildBreakMap(dateKey(dateObj));
+  state.staff.forEach(s=>{
+    const key=dateKey(dateObj);
+    const val=state.schedule[key]&&state.schedule[key][s.id];
+    const sr=getShiftRange(val);
+    const cc=CLS_COLORS[s.roomClass]||CLS_COLORS['free'];
+    const isFull=s.type==='full';
+    const pat=isFull&&val?state.patterns.find(p=>p.id===val):null;
+    const shiftLabel=pat?pat.name:(sr?val:'');
+    const br=breakMap[s.id]||null; // 休憩情報
+
+    h+=`<tr>
+      <td class="g-name" style="border:1px solid #ddd;font-size:11px;font-weight:600;padding:2px 5px">${s.name}</td>
+      <td class="g-cls" style="border:1px solid #ddd;padding:2px">
+        <span style="display:inline-block;padding:1px 4px;border-radius:3px;font-size:9px;font-weight:700;background:${cc.bg};color:${cc.tc}">${cc.lbl}</span>
+      </td>`;
+
+    slots.forEach(t=>{
+      if(!sr){
+        h+=`<td style="border:1px solid #eee;background:#F5F5F3"></td>`;
+      }else{
+        const inWork=(sr.start<=t&&t<sr.end);
+        if(!inWork){
+          h+=`<td style="border:1px solid #eee;background:#FAFAFA"></td>`;
+        }else{
+          // 休憩中かどうか判定
+          const inBreak=br&&br.breakStart<=t&&t<br.breakEnd;
+          const isStart=(t===sr.start||(sr.start>t-G_STEP&&sr.start<=t));
+          const isBreakStart=br&&t===br.breakStart;
+
+          if(inBreak){
+            // 休憩セル: オレンジ系
+            const bLeft=isBreakStart?'border-left:2px solid #F97316;':'border-left:none;';
+            const bRight=(t+G_STEP>=br.breakEnd)?'border-right:2px solid #F97316;':'border-right:none;';
+            const lbl=isBreakStart?`<span style="font-size:9px;font-weight:700;color:#9A3412;white-space:nowrap;overflow:hidden;display:block">🍵${br.breakLen}分</span>`:'';
+            h+=`<td style="${bLeft}${bRight}border-top:1px solid #F97316;border-bottom:1px solid #F97316;background:#FED7AA;padding:0 2px">${lbl}</td>`;
+          }else{
+            const bg=isFull?'#BFDBFE':'#FEF08A';
+            const bc=isFull?'#3B82F6':'#F59E0B';
+            const tc2=isFull?'#1D4ED8':'#78350F';
+            const bLeft=(t===sr.start)?`border-left:2px solid ${bc};`:'border-left:none;';
+            const bRight=(t+G_STEP>=sr.end)?`border-right:2px solid ${bc};`:'border-right:none;';
+            const bTopBot=`border-top:1px solid ${bc};border-bottom:1px solid ${bc};`;
+            const lbl=(t===sr.start)?`<span style="font-size:9px;font-weight:700;color:${tc2};white-space:nowrap;overflow:hidden;display:block">${shiftLabel} ${minToTime(sr.start)}〜${minToTime(sr.end)}</span>`:'';
+            h+=`<td style="${bLeft}${bRight}${bTopBot}background:${bg};padding:0 2px">${lbl}</td>`;
+          }
+        }
+      }
+    });
+    h+=`</tr>`;
+  });
+
+  h+=`</tbody></table></div>`;
+
+  // 凡例
+  h+=`<div class="gantt-legend">
+    <span style="font-size:11px;color:#666;font-weight:600">凡例：</span>
+    <span class="gantt-legend-item"><span class="g-leg-box" style="background:#BFDBFE;border:1px solid #3B82F6"></span>正職員</span>
+    <span class="gantt-legend-item"><span class="g-leg-box" style="background:#FEF08A;border:1px solid #F59E0B"></span>アルバイト</span>
+    <span class="gantt-legend-item"><span class="g-leg-box" style="background:#FED7AA;border:1px solid #F97316"></span>🍵休憩</span>
+    <span style="margin-left:8px;font-size:11px;color:#666">担当：</span>
+    ${Object.entries(CLS_COLORS).map(([,c])=>`<span style="padding:1px 6px;border-radius:3px;font-size:9px;font-weight:700;background:${c.bg};color:${c.tc}">${c.lbl}</span>`).join('')}
+  </div>`;
+
+  h+=`</div>`; // gantt-section
+  return h;
+}
+
+function renderGanttChart(){
+  if(!state.scheduleStartDate){
+    document.getElementById('gantt-content').innerHTML='<div class="alert alert-warn">先にシフトを生成してください（シフト作成 → 自動生成）</div>';
+    return;
+  }
+  const sel=(document.getElementById('gantt-week-sel')||{value:'1'}).value;
+  const weeks=sel==='both'?[1,2]:[parseInt(sel)];
+  let h='';
+  weeks.forEach(w=>{
+    const dates=getWeekDates(state.scheduleStartDate,w);
+    const wl=`第${w}週 ${formatDate(dates[0])}〜${formatDate(dates[4])}`;
+    dates.forEach(d=>{h+=buildGanttDay(d,wl);});
+  });
+  document.getElementById('gantt-content').innerHTML=h;
+}
+
+function doPrintGantt(){
+  if(!state.scheduleStartDate){alert('先にシフトを生成してください');return;}
+  showPage('gantt');
+  renderGanttChart();
+  setTimeout(()=>window.print(),200);
+}
+
+// ===================== モーダル =====================
+function showModal(c){document.getElementById('modal-body').innerHTML=c;document.getElementById('modal-bg').style.display='flex';}
+function closeModal(){document.getElementById('modal-bg').style.display='none';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+// ===================== 初期化 =====================
+function init(){
+  loadFromStorage();
+  // ★ FIX: ロード後にroomClassの型を必ず正規化（どこから来ても数値にする）
+  state.staff.forEach(s=>{
+    if(s.roomClass!=='free') s.roomClass=Number(s.roomClass);
+  });
+  renderDashboard();
+  const t=new Date();
+  const dw=t.getDay(),df=dw===0?1:(dw===1?0:8-dw);
+  // ★ FIX: ローカル日付で次の月曜を計算
+  const m=new Date(t.getFullYear(),t.getMonth(),t.getDate()+df);
+  const ms=dateKey(m);
+  if(document.getElementById('schedule-start'))document.getElementById('schedule-start').value=ms;
+  if(document.getElementById('coverage-date'))document.getElementById('coverage-date').value=ms;
+  if(state.scheduleStartDate){
+    // ★ FIX: scheduleStartDateをローカルDateとして復元
+    const sd=new Date(state.scheduleStartDate);
+    if(!isNaN(sd.getTime())){
+      // UTCずれ対策: 保存済みのscheduleStartDateはISOString由来の可能性があるため、
+      // keyの形式(YYYY-MM-DD)に直してから再パース
+      const sdStr=dateKey(sd);
+      const parts=sdStr.split('-').map(Number);
+      const localSd=new Date(parts[0],parts[1]-1,parts[2]);
+      state.scheduleStartDate=localSd;
+      document.getElementById('schedule-start').value=sdStr;
+    }
+  }
+  document.getElementById('storage-status').textContent='✓ データ読み込み済み';
+}
+init();
+</script>
+</body>
+</html>
